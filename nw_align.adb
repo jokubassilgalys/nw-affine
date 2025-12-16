@@ -54,28 +54,24 @@ procedure NW_Align is
 
       -- first col init
       for I in M'First(1) + 1 .. M'Last(1) loop
-         if I = 1 then
-            M(I, 0) := 
-            (
-               Score => M (I - 1, 0).Score + 
-               (if I = 1 then Long_Integer(Gap_Open_Penalty)
-                         else Long_Integer(Gap_Extend_Penalty)),
-               Direction => DIR_UP
-            );
-         end if;
+         M(I, 0) := 
+         (
+            Score => M (I - 1, 0).Score + 
+            (if I = 1 then Long_Integer(Gap_Open_Penalty)
+                        else Long_Integer(Gap_Extend_Penalty)),
+            Direction => DIR_UP
+         );
       end loop;
 
       -- first row init
       for J in M'First(2) + 1 .. M'Last(2) loop
-         if J = 1 then
-            M(0, J) := 
-            (
-               Score => M (0, J - 1).Score + 
-               (if J = 1 then Long_Integer(Gap_Open_Penalty)
-                         else Long_Integer(Gap_Extend_Penalty)),
-               Direction => DIR_UP
-            );
-         end if;
+         M(0, J) := 
+         (
+            Score => M (0, J - 1).Score + 
+            (if J = 1 then Long_Integer(Gap_Open_Penalty)
+                        else Long_Integer(Gap_Extend_Penalty)),
+            Direction => DIR_UP
+         );
       end loop;
 
       Put (Cell_Matrix_Type (M));
