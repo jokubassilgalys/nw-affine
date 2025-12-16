@@ -14,13 +14,25 @@ procedure NW_Align is
    type Direction_Type is (DIR_UNKNOWN, DIR_LEFT, DIR_DIAG, DIR_UP);
    
    type Cell_Type is record
-      Score : Long_Integer;
+      Score : Long_Integer := 0;
       Direction : Direction_Type;
    end record;
    
    type Cell_Matrix_Type is array
      (Integer range <>, Integer range <>) of Cell_Type;
    
+   procedure Put (M : Cell_Matrix_Type) is
+   begin
+      for I in M'Range(1) loop
+         for J in M'Range(2) loop
+            if J > 0 then
+               Put (ASCII.HT);
+            end if;
+            Put (M (I, J)'Image & ", " & M (I, J).Direction'Image);
+         end loop;
+      end loop; 
+   end;
+
    procedure Align
      (
       Seq1, Seq2 : in Unbounded_String;
@@ -35,14 +47,57 @@ procedure NW_Align is
       type Matrix_Type is new
         Cell_Matrix_Type (0 .. Length (Seq1), 0 .. Length (Seq2));
       
+      M : Matrix_Type := (others => (others => (0, DIR_UNKNOWN)));
+
    begin
-      null;
+      M (0, 0) := (0, DIR_UNKNOWN);
+
+      -- first col init
+      for I in M'First(1) + 1 .. M'Last(1) loop
+         if I = 1 then
+            M(I, 0) := 
+            (
+               Score => M (I - 1, 0).Score + 
+               (if I = 1 then Long_Integer(Gap_Open_Penalty)
+                         else Long_Integer(Gap_Extend_Penalty)),
+               Direction => DIR_UP
+            );
+         end if;
+      end loop;
+
+      -- first row init
+      for J in M'First(2) + 1 .. M'Last(2) loop
+         if J = 1 then
+            M(0, J) := 
+            (
+               Score => M (0, J - 1).Score + 
+               (if J = 1 then Long_Integer(Gap_Open_Penalty)
+                         else Long_Integer(Gap_Extend_Penalty)),
+               Direction => DIR_UP
+            );
+         end if;
+      end loop;
+
+      Put (Cell_Matrix_Type (M));
+      New_Line;
    end;
    
+   S1, S2 : Unbounded_String;
+
 begin
    
-   if Argument_Count >= 1 then
-      Put_Line (To_String (Load_FASTA (Argument (1))));
-   end if;
+   -- if Argument_Count >= 1 then
+   --   Put_Line (To_String (Load_FASTA (Argument (1))));
+   -- end if;
+
+   S1 := Load_FASTA (Argument (1));
+   S2 := Load_FASTA (Argument (2));
+
+   declare
+      Aln1, Aln2 : Unbounded_String;
+      Score : Long_Integer;
+   begin
+      Align (S1, S2, Aln1, Aln2, Score);
+   end;
    
 end;
